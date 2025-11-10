@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#ff7a3d" />
     <title>RedBox Restaurant</title>
     <link
       rel="stylesheet"
@@ -13,6 +16,12 @@
         margin: 0;
         padding: 0;
         box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
 
       body {
@@ -31,6 +40,31 @@
         color: #333;
         overflow-x: hidden;
         position: relative;
+        /* Better text rendering on mobile */
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        /* Prevent tap highlight on mobile */
+        -webkit-tap-highlight-color: rgba(255, 122, 61, 0.2);
+      }
+
+      /* Better touch scrolling for iOS */
+      .menu-buttons,
+      .modal-body,
+      .cart-modal-content,
+      .checkout-modal-content {
+        -webkit-overflow-scrolling: touch;
+      }
+
+      /* Prevent zoom on input focus in iOS */
+      @media screen and (max-width: 768px) {
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        textarea,
+        select {
+          font-size: 16px !important;
+        }
       }
 
       /* Decorative elements */
@@ -244,7 +278,7 @@
 
       .menu-buttons {
         display: flex;
-        flex-wrap: nowrap;
+        flex-wrap: wrap; /* Allow wrapping on desktop */
         gap: 10px;
         padding: 10px;
         background: linear-gradient(
@@ -255,12 +289,58 @@
         border-radius: 20px;
         box-shadow: 0 8px 25px rgba(255, 122, 61, 0.15);
         position: relative;
-        overflow-x: auto;
+        overflow-x: visible; /* Visible on desktop */
         scrollbar-width: none; /* Firefox */
         -ms-overflow-style: none; /* IE/Edge */
+        justify-content: center; /* Center buttons on desktop */
       }
       .menu-buttons::-webkit-scrollbar {
         display: none; /* Chrome/Safari/Opera */
+      }
+
+      /* Desktop: ensure buttons are fully visible */
+      @media (min-width: 1025px) {
+        .menu-buttons {
+          flex-wrap: wrap;
+          overflow-x: visible;
+          justify-content: center;
+        }
+      }
+
+      /* Tablet landscape: allow wrapping with more space */
+      @media (min-width: 769px) and (max-width: 1024px) {
+        .menu-buttons {
+          flex-wrap: wrap;
+          overflow-x: visible;
+          justify-content: flex-start;
+        }
+      }
+
+      /* Mobile: horizontal scrolling */
+      @media (max-width: 768px) {
+        .menu-buttons {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          justify-content: flex-start;
+        }
+
+        /* Scroll indicator shadow - shows content continues */
+        .menu-buttons::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          right: 0;
+          width: 40px;
+          height: 100%;
+          background: linear-gradient(
+            to left,
+            rgba(255, 250, 240, 0.9) 0%,
+            transparent 100%
+          );
+          pointer-events: none;
+          border-radius: 0 20px 20px 0;
+          z-index: 10;
+        }
       }
 
       .menu-buttons::before {
@@ -300,7 +380,7 @@
         transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         white-space: nowrap;
         position: relative;
-        overflow: hidden;
+        overflow: visible; /* Changed from hidden to visible for desktop */
         display: flex;
         align-items: center;
         gap: 12px;
@@ -309,6 +389,13 @@
         text-transform: uppercase;
         letter-spacing: 1px;
         font-size: 1rem;
+        /* Better touch interaction */
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
+        flex-shrink: 0; /* Prevent button compression */
       }
 
       .menu-btn::before {
@@ -327,6 +414,8 @@
         transform: translateX(-100%);
         transition: transform 0.6s;
         z-index: 1;
+        border-radius: 50px; /* Match button border radius */
+        overflow: hidden;
       }
 
       .menu-btn::after {
@@ -341,6 +430,11 @@
         transform: translate(-50%, -50%);
         transition: width 0.6s, height 0.6s;
         z-index: 0;
+      }
+
+      /* Clip the button effects but keep text visible */
+      .menu-btn .btn-glow {
+        overflow: hidden;
       }
 
       .menu-btn i {
@@ -730,6 +824,12 @@
         box-shadow: 0 5px 15px rgba(255, 122, 61, 0.3);
         position: relative;
         overflow: hidden;
+        /* Better touch interaction */
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
       }
 
       .add-to-cart-btn::before {
@@ -1493,21 +1593,290 @@
       }
 
       /* Responsive design */
-      @media (max-width: 768px) {
-        .menu-buttons {
-          justify-content: flex-start;
-          overflow-x: auto;
-          padding-bottom: 5px;
+
+      /* Large screens (desktops) */
+      @media (min-width: 1400px) {
+        .navigation-container {
+          max-width: 1600px;
+        }
+
+        main {
+          max-width: 1400px;
         }
 
         .food-menu {
-          grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        }
+      }
+
+      /* Medium-large screens (laptops) */
+      @media (max-width: 1200px) {
+        .navigation-container {
+          max-width: 100%;
+        }
+
+        main {
+          max-width: 100%;
+        }
+
+        .food-menu {
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .section-title {
+          font-size: 2.2rem;
+        }
+      }
+
+      /* Tablets and small laptops */
+      @media (max-width: 1024px) {
+        .top-header {
+          padding: 20px 15px;
+        }
+
+        #restaurantName {
+          font-size: 28px;
+        }
+
+        .logo-icon {
+          width: 45px;
+          height: 45px;
+        }
+
+        .hero-image {
+          height: 350px;
+        }
+
+        .menu-btn {
+          padding: 15px 25px;
+          font-size: 0.95rem;
+        }
+
+        .food-menu {
+          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+          gap: 25px;
+        }
+
+        .section-title {
+          font-size: 2rem;
+          margin-bottom: 40px;
+        }
+
+        .modal-content {
+          width: 85%;
+          margin: 8% auto;
+        }
+
+        .cart-modal-content {
+          width: 85%;
+          max-width: 550px;
+        }
+
+        .checkout-modal-content {
+          width: 85%;
+          max-width: 550px;
+        }
+      }
+
+      /* Tablets portrait and large phones */
+      @media (max-width: 768px) {
+        .top-header {
+          padding: 15px 12px;
+        }
+
+        .top-header-content {
+          flex-wrap: wrap;
           gap: 10px;
+        }
+
+        #restaurantName {
+          font-size: 22px;
+        }
+
+        .logo-icon {
+          width: 40px;
+          height: 40px;
+        }
+
+        .logo-icon i {
+          font-size: 20px;
+        }
+
+        .cart-icon {
+          width: 36px;
+          height: 36px;
+        }
+
+        .cart-icon i {
+          font-size: 16px;
+        }
+
+        .cart-count {
+          width: 22px;
+          height: 22px;
+          font-size: 0.7rem;
+        }
+
+        .language img {
+          width: 28px;
+          height: 21px;
+        }
+
+        .hero-image {
+          height: 280px;
+        }
+
+        .navigation-section {
+          padding: 15px 10px;
+        }
+
+        .navigation-container {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+
+        .menu-buttons {
+          justify-content: flex-start;
+          overflow-x: auto;
+          padding: 8px;
+          gap: 8px;
+          /* Smooth horizontal scrolling */
+          scroll-behavior: smooth;
+          scroll-padding-left: 8px;
+        }
+
+        .menu-btn {
+          padding: 12px 20px;
+          font-size: 0.85rem;
+          white-space: nowrap;
+          /* Ensure touch-friendly size */
+          min-height: 48px;
+          flex-shrink: 0;
+        }
+
+        .menu-btn i {
+          font-size: 1rem;
+          flex-shrink: 0;
+        }
+
+        .menu-btn span {
+          white-space: nowrap;
+        }
+
+        /* Adjust long category button text on tablets */
+        .menu-btn.salad,
+        .menu-btn.soft_drinks {
+          padding: 12px 18px;
+        }
+
+        .menu-btn.salad span,
+        .menu-btn.soft_drinks span {
+          font-size: 0.8rem;
+        }
+
+        .search-container {
+          max-width: 100%;
+        }
+
+        .search-container input[type="text"] {
+          padding: 12px 45px 12px 20px;
+          font-size: 0.95rem;
+        }
+
+        main {
+          padding: 0 15px 40px 15px;
+        }
+
+        .section-title {
+          font-size: 1.8rem;
+          margin-bottom: 30px;
+        }
+
+        .food-menu {
+          grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+          gap: 15px;
+        }
+
+        .food-card img {
+          height: 160px;
+        }
+
+        .food-name {
+          font-size: 1rem;
+          padding: 15px 10px 8px;
+        }
+
+        .food-price {
+          font-size: 1.1rem;
+          margin-bottom: 12px;
+        }
+
+        .add-to-cart-btn {
+          padding: 10px 20px;
+          font-size: 0.9rem;
+        }
+
+        .hot-label {
+          font-size: 0.75rem;
+          padding: 5px 12px;
+          top: 10px;
+          left: 10px;
+        }
+
+        .modal-content {
+          width: 90%;
+          max-width: 500px;
+          margin: 10% auto;
+        }
+
+        .modal-image {
+          height: 250px;
+        }
+
+        .modal-title {
+          font-size: 1.8rem;
+        }
+
+        .modal-price {
+          font-size: 1.8rem;
+        }
+
+        .cart-modal-content {
+          width: 95%;
+          max-width: 100%;
+          margin: 5% auto;
+          max-height: 90vh;
+        }
+
+        .checkout-modal-content {
+          width: 95%;
+          max-width: 100%;
+          margin: 5% auto;
+          max-height: 90vh;
+        }
+
+        .cart-item {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+        }
+
+        .cart-item-details {
+          width: 100%;
+        }
+
+        .cart-item-actions {
+          width: 100%;
+          justify-content: space-between;
         }
 
         .delivery-options {
           flex-direction: column;
-          gap: 10px;
+          gap: 12px;
+        }
+
+        .delivery-option {
+          width: 100%;
         }
 
         .form-row {
@@ -1517,11 +1886,475 @@
 
         .checkout-buttons {
           flex-direction: column;
-          gap: 15px;
+          gap: 12px;
         }
 
         .btn {
           width: 100%;
+          padding: 14px 25px;
+        }
+
+        .success-icon {
+          font-size: 4rem;
+        }
+
+        .success-title {
+          font-size: 1.6rem;
+        }
+
+        .success-text {
+          font-size: 1rem;
+        }
+
+        .order-number {
+          padding: 15px;
+        }
+
+        .order-number-value {
+          font-size: 1.5rem;
+        }
+
+        .notification {
+          bottom: 20px;
+          padding: 12px 25px;
+          font-size: 0.9rem;
+          max-width: 90%;
+        }
+      }
+
+      /* Small phones */
+      @media (max-width: 480px) {
+        .top-header {
+          padding: 12px 10px;
+        }
+
+        #restaurantName {
+          font-size: 18px;
+          letter-spacing: 0.5px;
+        }
+
+        .logo {
+          gap: 10px;
+        }
+
+        .logo-icon {
+          width: 35px;
+          height: 35px;
+        }
+
+        .logo-icon i {
+          font-size: 18px;
+        }
+
+        .top-header-actions {
+          gap: 12px;
+        }
+
+        .cart-icon {
+          width: 32px;
+          height: 32px;
+        }
+
+        .cart-icon i {
+          font-size: 14px;
+        }
+
+        .cart-count {
+          width: 20px;
+          height: 20px;
+          font-size: 0.65rem;
+          top: -6px;
+          right: -6px;
+        }
+
+        .language img {
+          width: 24px;
+          height: 18px;
+        }
+
+        .hero-image {
+          height: 220px;
+        }
+
+        .navigation-section {
+          padding: 12px 8px;
+        }
+
+        .menu-buttons {
+          padding: 6px;
+          gap: 6px;
+          /* Smooth scrolling for category buttons */
+          scroll-behavior: smooth;
+          scroll-snap-type: x proximity;
+        }
+
+        .menu-btn {
+          padding: 10px 16px;
+          font-size: 0.75rem;
+          gap: 8px;
+          /* Ensure minimum touch target size */
+          min-height: 44px;
+          scroll-snap-align: start;
+        }
+
+        .menu-btn i {
+          font-size: 0.9rem;
+          flex-shrink: 0;
+        }
+
+        .menu-btn span {
+          /* Prevent text wrapping for long category names */
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 120px;
+        }
+
+        /* Specific adjustments for long text buttons */
+        .menu-btn.salad span,
+        .menu-btn.soft_drinks span {
+          font-size: 0.7rem;
+          letter-spacing: 0.5px;
+        }
+
+        .search-container input[type="text"] {
+          padding: 10px 40px 10px 16px;
+          font-size: 0.9rem;
+        }
+
+        .search-container i {
+          font-size: 16px;
+          right: 15px;
+        }
+
+        main {
+          padding: 0 10px 30px 10px;
+        }
+
+        .section-title {
+          font-size: 1.5rem;
+          margin-bottom: 25px;
+        }
+
+        .section-title::after {
+          width: 80px;
+          height: 3px;
+        }
+
+        .food-menu {
+          grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+          gap: 12px;
+        }
+
+        .food-card {
+          border-radius: 15px;
+        }
+
+        .food-card img {
+          height: 130px;
+        }
+
+        .food-name {
+          font-size: 0.9rem;
+          padding: 12px 8px 6px;
+        }
+
+        .food-price {
+          font-size: 1rem;
+          margin-bottom: 10px;
+        }
+
+        .add-to-cart-btn {
+          padding: 8px 16px;
+          font-size: 0.85rem;
+          margin-bottom: 15px;
+        }
+
+        .add-to-cart-btn i {
+          font-size: 14px;
+        }
+
+        .hot-label {
+          font-size: 0.7rem;
+          padding: 4px 10px;
+          top: 8px;
+          left: 8px;
+        }
+
+        .modal-content {
+          width: 95%;
+          margin: 8% auto;
+          border-radius: 15px;
+        }
+
+        .modal-image {
+          height: 200px;
+        }
+
+        .modal-details {
+          padding: 20px 15px;
+        }
+
+        .modal-title {
+          font-size: 1.5rem;
+          margin-bottom: 8px;
+        }
+
+        .modal-category {
+          font-size: 0.85rem;
+          margin-bottom: 12px;
+        }
+
+        .modal-price {
+          font-size: 1.6rem;
+          margin-bottom: 20px;
+        }
+
+        .close {
+          font-size: 32px;
+          top: 8px;
+          right: 12px;
+        }
+
+        .cart-modal-content,
+        .checkout-modal-content {
+          width: 98%;
+          margin: 3% auto;
+          border-radius: 15px;
+        }
+
+        .modal-header {
+          padding: 20px 15px;
+        }
+
+        .modal-header h2 {
+          font-size: 1.4rem;
+        }
+
+        .modal-body {
+          padding: 15px;
+        }
+
+        .cart-item {
+          padding: 12px;
+          border-radius: 12px;
+        }
+
+        .cart-item-name {
+          font-size: 0.95rem;
+        }
+
+        .cart-item-price {
+          font-size: 0.9rem;
+        }
+
+        .quantity-controls button {
+          width: 30px;
+          height: 30px;
+          font-size: 0.9rem;
+        }
+
+        .quantity-display {
+          font-size: 0.95rem;
+          padding: 0 12px;
+        }
+
+        .remove-btn {
+          padding: 6px 12px;
+          font-size: 0.8rem;
+        }
+
+        .cart-summary {
+          padding: 15px;
+        }
+
+        .total-row {
+          font-size: 1.1rem;
+        }
+
+        .checkout-btn {
+          padding: 14px 20px;
+          font-size: 0.95rem;
+        }
+
+        .step-indicator {
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 20px;
+        }
+
+        .step {
+          font-size: 0.85rem;
+          padding: 8px 12px;
+        }
+
+        .step-number {
+          width: 24px;
+          height: 24px;
+          font-size: 0.8rem;
+        }
+
+        .checkout-content {
+          padding: 15px;
+        }
+
+        .checkout-content h3 {
+          font-size: 1.3rem;
+        }
+
+        .delivery-option {
+          padding: 15px;
+        }
+
+        .delivery-option h4 {
+          font-size: 1rem;
+        }
+
+        .delivery-option p {
+          font-size: 0.85rem;
+        }
+
+        .form-group label {
+          font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+          padding: 10px 12px;
+          font-size: 0.9rem;
+        }
+
+        .order-summary-item {
+          font-size: 0.9rem;
+        }
+
+        .summary-total {
+          font-size: 1.1rem;
+        }
+
+        .checkout-buttons {
+          gap: 10px;
+        }
+
+        .btn-secondary,
+        .btn-primary {
+          padding: 12px 20px;
+          font-size: 0.9rem;
+        }
+
+        .success-icon {
+          font-size: 3.5rem;
+          margin-bottom: 20px;
+        }
+
+        .success-title {
+          font-size: 1.4rem;
+          margin-bottom: 12px;
+        }
+
+        .success-text {
+          font-size: 0.95rem;
+          margin-bottom: 30px;
+        }
+
+        .order-number {
+          padding: 12px;
+          margin-bottom: 30px;
+        }
+
+        .order-number-label {
+          font-size: 0.9rem;
+        }
+
+        .order-number-value {
+          font-size: 1.3rem;
+        }
+
+        .notification {
+          bottom: 15px;
+          padding: 10px 20px;
+          font-size: 0.85rem;
+          max-width: 95%;
+          border-radius: 30px;
+        }
+      }
+
+      /* Extra small phones */
+      @media (max-width: 360px) {
+        #restaurantName {
+          font-size: 16px;
+        }
+
+        .food-menu {
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+        }
+
+        .menu-buttons {
+          gap: 5px;
+          padding: 5px;
+        }
+
+        .menu-btn {
+          padding: 8px 12px;
+          font-size: 0.68rem;
+          gap: 6px;
+          min-height: 42px;
+        }
+
+        .menu-btn i {
+          font-size: 0.85rem;
+        }
+
+        .menu-btn span {
+          max-width: 100px;
+        }
+
+        /* Even smaller text for long category names on tiny screens */
+        .menu-btn.salad span,
+        .menu-btn.soft_drinks span {
+          font-size: 0.65rem;
+          max-width: 90px;
+        }
+
+        .modal-title {
+          font-size: 1.3rem;
+        }
+
+        .modal-price {
+          font-size: 1.4rem;
+        }
+
+        .step {
+          font-size: 0.75rem;
+          padding: 6px 10px;
+        }
+      }
+
+      /* Landscape orientation fixes for phones */
+      @media (max-height: 600px) and (orientation: landscape) {
+        .hero-image {
+          height: 180px;
+        }
+
+        .modal-content,
+        .cart-modal-content,
+        .checkout-modal-content {
+          margin: 2% auto;
+          max-height: 95vh;
+          overflow-y: auto;
+        }
+
+        .modal-image {
+          height: 150px;
+        }
+
+        .top-header {
+          padding: 10px;
+        }
+
+        .navigation-section {
+          padding: 10px;
         }
       }
     </style>
