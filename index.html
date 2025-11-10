@@ -99,14 +99,45 @@
         right: 10%;
       }
 
-      /* Header styles - Compact Design */
+      /* Header styles - Compact Design with Sticky Behavior */
       .top-header {
         background: linear-gradient(135deg, #ff7a3d, #ff9a56);
         padding: 15px 20px;
         box-shadow: 0 4px 20px rgba(255, 122, 61, 0.25);
-        position: relative;
+        position: sticky;
+        top: 0;
         z-index: 100;
         overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      /* Scrolled state - more compact */
+      .top-header.scrolled {
+        padding: 10px 20px;
+        box-shadow: 0 6px 25px rgba(255, 122, 61, 0.35);
+      }
+
+      .top-header.scrolled #restaurantName {
+        font-size: 20px;
+      }
+
+      .top-header.scrolled .logo-icon {
+        width: 36px;
+        height: 36px;
+      }
+
+      .top-header.scrolled .logo-icon i {
+        font-size: 18px;
+      }
+
+      .top-header.scrolled .cart-icon {
+        width: 34px;
+        height: 34px;
+      }
+
+      .top-header.scrolled .language img {
+        width: 26px;
+        height: 20px;
       }
 
       .top-header::before {
@@ -147,11 +178,13 @@
         align-items: center;
         justify-content: center;
         box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+        transition: width 0.3s ease, height 0.3s ease;
       }
 
       .logo-icon i {
         font-size: 20px;
         color: #ff7a3d;
+        transition: font-size 0.3s ease;
       }
 
       #restaurantName {
@@ -160,6 +193,7 @@
         color: white;
         letter-spacing: 0.8px;
         text-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+        transition: font-size 0.3s ease;
       }
 
       .top-header-actions {
@@ -187,11 +221,13 @@
         align-items: center;
         justify-content: center;
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        transition: width 0.3s ease, height 0.3s ease;
       }
 
       .cart-icon i {
         font-size: 16px;
         color: #ff7a3d;
+        transition: font-size 0.3s ease;
       }
 
       .cart-count {
@@ -227,6 +263,7 @@
         border-radius: 5px;
         border: 2px solid white;
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        transition: width 0.3s ease, height 0.3s ease;
       }
 
       /* Hero image - Compact Design */
@@ -261,10 +298,17 @@
         padding: 15px 15px;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
         position: sticky;
-        top: 0;
+        top: 72px; /* Position below header (header height + padding) */
         z-index: 50;
         margin-bottom: 30px;
         border-bottom: 3px solid #ff7a3d;
+        transition: top 0.3s ease;
+      }
+
+      /* Adjust menu position when header is scrolled (compact) */
+      .top-header.scrolled ~ .hero-image ~ .navigation-section,
+      body.header-scrolled .navigation-section {
+        top: 56px; /* Compact header height */
       }
 
       .navigation-container {
@@ -1652,6 +1696,14 @@
           font-size: 0.85rem;
         }
 
+        .navigation-section {
+          top: 68px; /* Adjust for smaller header */
+        }
+
+        body.header-scrolled .navigation-section {
+          top: 54px; /* Adjust for compact header on tablet */
+        }
+
         .food-menu {
           grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
           gap: 25px;
@@ -1728,6 +1780,11 @@
 
         .navigation-section {
           padding: 12px 10px;
+          top: 60px; /* Adjust for mobile header */
+        }
+
+        body.header-scrolled .navigation-section {
+          top: 48px; /* Adjust for compact header on mobile */
         }
 
         .navigation-container {
@@ -1978,6 +2035,11 @@
 
         .navigation-section {
           padding: 12px 8px;
+          top: 54px; /* Adjust for small phone header */
+        }
+
+        body.header-scrolled .navigation-section {
+          top: 44px; /* Adjust for compact header on small phones */
         }
 
         .menu-buttons {
@@ -3556,6 +3618,26 @@
 
       // Initial rendering of main course
       renderFood("main_course");
+
+      // Sticky header scroll effect
+      const header = document.querySelector('.top-header');
+      const body = document.body;
+      let lastScrollTop = 0;
+
+      window.addEventListener('scroll', () => {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+        // Add 'scrolled' class when scrolled down more than 50px
+        if (scrollTop > 50) {
+          header.classList.add('scrolled');
+          body.classList.add('header-scrolled');
+        } else {
+          header.classList.remove('scrolled');
+          body.classList.remove('header-scrolled');
+        }
+
+        lastScrollTop = scrollTop;
+      });
     </script>
   </body>
 </html>
